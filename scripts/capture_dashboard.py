@@ -1,5 +1,3 @@
-#captures screenshorts from dashboard
-
 from __future__ import annotations
 
 import os
@@ -18,7 +16,7 @@ DASHBOARD_URL = "http://127.0.0.1:8501"
 SCREENSHOT_PATH = OUT_DIR / "streamlit_dashboard.png"
 
 
-def wait_until_up(url: str, timeout: int = 60) -> None:
+def wait_until_up(url: str, timeout: int = 90) -> None:
     start = time.time()
     while time.time() - start < timeout:
         try:
@@ -32,11 +30,9 @@ def wait_until_up(url: str, timeout: int = 60) -> None:
 
 
 def main() -> None:
-    # Make sure Streamlit uses DB env vars already set by GitHub Actions
     env = dict(os.environ)
     env["STREAMLIT_SERVER_HEADLESS"] = "true"
 
-    # Start Streamlit in background
     proc = subprocess.Popen(
         ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.headless", "true"],
         env=env,
@@ -52,11 +48,11 @@ def main() -> None:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1400, "height": 900})
             page.goto(DASHBOARD_URL, wait_until="networkidle")
-            page.wait_for_timeout(3000)
+            page.wait_for_timeout(4000)
             page.screenshot(path=str(SCREENSHOT_PATH), full_page=True)
             browser.close()
 
-        print(f"Saved dashboard screenshot to: {SCREENSHOT_PATH}")
+        print(f"Saved dashboard screenshot: {SCREENSHOT_PATH}")
 
     finally:
         proc.terminate()
