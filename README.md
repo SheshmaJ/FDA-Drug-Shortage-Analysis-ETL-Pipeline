@@ -13,6 +13,10 @@
 
 [![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
 
+[View Dashboard Screenshot](https://github.com/SheshmaJ/test123/actions/workflows/pipeline_monitoring.yml)
+
+[View Dashboard Screenshot](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
+
 
 ## Project Overview
 
