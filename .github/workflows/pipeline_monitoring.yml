@@ -32,7 +32,7 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1 -prootpassword"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=30
+          --health-retries=60
 
     env:
       DB_USER: pipeline_user
@@ -40,13 +40,13 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: "3306"
       DB_NAME: fda_shortage_db
-      
+      REPORT_DIR: monitoring/reports
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -56,9 +56,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Install Playwright browser (for dashboard screenshot)
+        run: |
+          python -m playwright install --with-deps chromium
+
       - name: Wait for MySQL to be ready
         run: |
-          for i in {1..30}; do
+          for i in {1..60}; do
             mysql -h $DB_HOST -P $DB_PORT -u $DB_USER -p$DB_PASSWORD -e "SELECT 1" $DB_NAME && break
             echo "Waiting for MySQL..."
             sleep 2
@@ -68,16 +72,22 @@ jobs:
         run: |
           mysql -h $DB_HOST -P $DB_PORT -u $DB_USER -p$DB_PASSWORD $DB_NAME < sql/01_create_tables.sql
 
-      - name: Run pipeline
+      - name: Run full ETL pipeline
         run: |
-          python run_pipeline.py
+          mkdir -p $REPORT_DIR
+          python run_pipeline.py | tee $REPORT_DIR/pipeline.log
 
-      - name: Run monitoring checks
+      - name: Run monitoring + reporting (schema + analysis + quality)
         run: |
-          python monitoring/run_monitoring.py
+          python monitoring/run_monitoring.py | tee -a $REPORT_DIR/monitoring_console.log
 
-      - name: Upload monitoring report artifact
+      - name: Capture Streamlit dashboard screenshot
+        run: |
+          python scripts/capture_dashboard.py | tee -a $REPORT_DIR/dashboard_capture.log
+
+      - name: Upload all artifacts (reports + screenshots + logs)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: monitoring-report
-          path: monitoring/reports/monitoring_report.txt
+          name: pipeline-artifacts
+          path: monitoring/reports/
