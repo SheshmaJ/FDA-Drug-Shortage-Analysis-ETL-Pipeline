@@ -20,11 +20,11 @@ REPORT_DIR = Path("monitoring/reports")
 REPORT_MD = REPORT_DIR / "monitoring_report.md"
 REPORT_TXT = REPORT_DIR / "monitoring_report.txt"
 
-# You can include more SQL files here if you want their output in the report
+# Run ALL files: schema snapshot + health + quality + analysis queries
 SQL_FILES = [
+    "monitoring/schema_snapshot.sql",
     "monitoring/pipeline_health.sql",
     "monitoring/data_quality_checks.sql",
-    # Optional: include analysis queries output in report
     "sql/03_analysis_queries.sql",
 ]
 
@@ -43,20 +43,18 @@ def get_db_engine():
 def split_sql_into_statements(sql_text: str) -> list[str]:
     """
     Split SQL into executable statements.
-    - Ignores blank lines + comment lines starting with --
-    - Splits only on ';' end of statement
+    - ignores blank lines + comment-only lines (--)
+    - splits by ';'
     """
     statements: list[str] = []
     buffer: list[str] = []
 
     for line in sql_text.splitlines():
         stripped = line.strip()
-
         if not stripped or stripped.startswith("--"):
             continue
 
         buffer.append(line)
-
         if stripped.endswith(";"):
             stmt = "\n".join(buffer).strip()
             if stmt:
@@ -71,12 +69,17 @@ def split_sql_into_statements(sql_text: str) -> list[str]:
     return statements
 
 
-def df_to_markdown(df: pd.DataFrame, max_rows: int = 30) -> str:
+def df_to_markdown(df: pd.DataFrame, max_rows: int = 25) -> str:
     if df.empty:
         return "_(no rows returned)_"
     if len(df) > max_rows:
         df = df.head(max_rows).copy()
     return df.to_markdown(index=False)
+
+
+def safe_sql_preview(stmt: str, max_lines: int = 25) -> str:
+    lines = stmt.strip().splitlines()
+    return "\n".join(lines[:max_lines])
 
 
 def run_sql_file(conn, file_path: str) -> tuple[list[str], bool]:
@@ -87,25 +90,25 @@ def run_sql_file(conn, file_path: str) -> tuple[list[str], bool]:
     lines.append(f"\n## Results from `{file_path}`")
 
     if not p.exists():
-        lines.append(f" **FAIL:** Missing file `{file_path}`")
+        lines.append(f"❌ **FAIL:** Missing file `{file_path}`")
         return lines, True
 
     sql_text = p.read_text(encoding="utf-8")
+
+    # Also support SHOW CREATE statements (they end with ';' too)
     statements = split_sql_into_statements(sql_text)
 
     if not statements:
-        lines.append(" **WARN:** No executable SQL statements found.")
+        lines.append("⚠️ **WARN:** No executable SQL statements found.")
         return lines, False
 
     for i, stmt in enumerate(statements, start=1):
-        # Skip USE statements if present (not needed because engine already connects to DB)
         if stmt.strip().upper().startswith("USE "):
             continue
 
         lines.append(f"\n### Statement {i}")
         lines.append("```sql")
-        # keep it short in report
-        lines.append("\n".join(stmt.strip().splitlines()[:25]))
+        lines.append(safe_sql_preview(stmt))
         lines.append("```")
 
         try:
@@ -114,82 +117,46 @@ def run_sql_file(conn, file_path: str) -> tuple[list[str], bool]:
                 df = pd.DataFrame(result.fetchall(), columns=result.keys())
                 lines.append(df_to_markdown(df))
             else:
-                lines.append(" Executed (no rows returned).")
+                lines.append("✅ Executed (no rows returned).")
         except Exception as e:
-            lines.append(f" **FAIL:** {type(e).__name__}: {e}")
+            lines.append(f"❌ **FAIL:** {type(e).__name__}: {e}")
             failed = True
 
     return lines, failed
 
 
-def schema_summary(conn) -> str:
-    """Creates a readable schema summary (tables + row counts)."""
-    parts = []
-    parts.append("\n## Database schema summary")
+def add_readable_summary(conn) -> list[str]:
+    """Human-friendly summary at the top of the report."""
+    lines: list[str] = []
+    lines.append("\n---\n# Summary (easy to read)")
 
-    # tables
-    tables = pd.read_sql(
-        text("""
-        SELECT table_name
-        FROM information_schema.tables
-        WHERE table_schema = DATABASE()
-          AND table_type = 'BASE TABLE'
-        ORDER BY table_name;
-        """),
-        conn
-    )
-    parts.append("### Tables")
-    parts.append(df_to_markdown(tables, max_rows=200))
-
-    # columns (short)
-    cols = pd.read_sql(
-        text("""
-        SELECT table_name, column_name, data_type
-        FROM information_schema.columns
-        WHERE table_schema = DATABASE()
-        ORDER BY table_name, ordinal_position;
-        """),
-        conn
-    )
-    parts.append("\n### Columns (table, column, type)")
-    parts.append(df_to_markdown(cols, max_rows=200))
-
-    # row counts for important tables (safe even if missing)
-    parts.append("\n### Row counts (key tables)")
-    key_tables = ["raw_ndc", "raw_ndc_packaging", "raw_drug_shortages", "shortage_contacts", "shortages_with_ndc"]
-    rows = []
-    for t in key_tables:
+    # Row counts
+    counts = []
+    for t in ["raw_ndc", "raw_ndc_packaging", "raw_drug_shortages", "shortages_with_ndc"]:
         try:
             c = pd.read_sql(text(f"SELECT COUNT(*) AS row_count FROM {t};"), conn)["row_count"].iloc[0]
-            rows.append({"table_name": t, "row_count": int(c)})
+            counts.append({"table": t, "rows": int(c)})
         except Exception:
-            rows.append({"table_name": t, "row_count": "N/A"})
-    parts.append(pd.DataFrame(rows).to_markdown(index=False))
+            counts.append({"table": t, "rows": "N/A"})
+    lines.append("\n## Row counts")
+    lines.append(pd.DataFrame(counts).to_markdown(index=False))
 
-    return "\n".join(parts)
-
-
-def quick_insights(conn) -> str:
-    """Adds a few high-value insights directly into the report."""
-    parts = []
-    parts.append("\n## Quick insights (easy to read)")
-
-    # Join coverage
+    # Join success
     join_df = pd.read_sql(
         text("""
         SELECT
-            COUNT(*) AS total_rows,
-            SUM(product_ndc IS NOT NULL) AS joined_rows,
-            SUM(product_ndc IS NULL) AS unjoined_rows,
-            ROUND(SUM(product_ndc IS NOT NULL) * 100.0 / NULLIF(COUNT(*), 0), 2) AS join_success_pct
+          COUNT(*) AS total_rows,
+          SUM(product_ndc IS NOT NULL) AS joined_rows,
+          SUM(product_ndc IS NULL) AS unjoined_rows,
+          ROUND(SUM(product_ndc IS NOT NULL) * 100.0 / NULLIF(COUNT(*), 0), 2) AS join_success_pct
         FROM shortages_with_ndc;
         """),
         conn
     )
-    parts.append("### Join success (shortages → NDC)")
-    parts.append(df_to_markdown(join_df, max_rows=10))
+    lines.append("\n## Join success (shortages → NDC)")
+    lines.append(df_to_markdown(join_df, max_rows=5))
 
-    # Top manufacturers (current)
+    # Top manufacturers
     manu_df = pd.read_sql(
         text("""
         SELECT company_name, current_affected_packages, current_affected_products
@@ -199,10 +166,33 @@ def quick_insights(conn) -> str:
         """),
         conn
     )
-    parts.append("\n### Top manufacturers by current shortage risk")
-    parts.append(df_to_markdown(manu_df, max_rows=20))
+    lines.append("\n## Top manufacturers impacted (current shortages)")
+    lines.append(df_to_markdown(manu_df, max_rows=20))
 
-    return "\n".join(parts)
+    # Package types
+    pkg_df = pd.read_sql(
+        text("""
+        SELECT
+          CASE
+            WHEN LOWER(package_description) LIKE '%bottle%' THEN 'Bottle'
+            WHEN LOWER(package_description) LIKE '%vial%' THEN 'Vial'
+            WHEN LOWER(package_description) LIKE '%blister%' THEN 'Blister Pack'
+            WHEN LOWER(package_description) LIKE '%carton%' THEN 'Carton'
+            WHEN LOWER(package_description) LIKE '%kit%' THEN 'Kit'
+            ELSE 'Other/Unknown'
+          END AS package_type,
+          COUNT(*) AS shortage_count
+        FROM shortages_with_ndc
+        WHERE status = 'Current' AND package_description IS NOT NULL
+        GROUP BY package_type
+        ORDER BY shortage_count DESC;
+        """),
+        conn
+    )
+    lines.append("\n## Package types most affected (current)")
+    lines.append(df_to_markdown(pkg_df, max_rows=20))
+
+    return lines
 
 
 def main() -> None:
@@ -211,11 +201,12 @@ def main() -> None:
     header = [
         "# FDA Pipeline Monitoring Report",
         "",
-        f"**Generated:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+        f"**Generated (UTC):** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')}",
         "",
-        "This report is produced automatically by GitHub Actions after the ETL run.",
+        "This report is generated automatically after the ETL pipeline run.",
         "",
-        "---",
+        "**Included:** schema snapshot, pipeline health, data quality, analysis query outputs, and key insights.",
+        "",
     ]
 
     engine = get_db_engine()
@@ -224,12 +215,11 @@ def main() -> None:
 
     try:
         with engine.connect() as conn:
-            # Schema snapshot + key counts first
-            report_lines.append(schema_summary(conn))
-            report_lines.append(quick_insights(conn))
+            # Put readable summary first
+            report_lines.extend(add_readable_summary(conn))
 
-            # Run SQL files and collect output
-            report_lines.append("\n---\n## SQL file outputs")
+            # Then include full SQL outputs
+            report_lines.append("\n---\n# Full SQL outputs")
             for sql_file in SQL_FILES:
                 lines, failed = run_sql_file(conn, sql_file)
                 report_lines.extend(lines)
@@ -237,13 +227,11 @@ def main() -> None:
     finally:
         engine.dispose()
 
-    # Write both .md and .txt (txt is plain fallback)
     REPORT_MD.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
     REPORT_TXT.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
-    print(f"Report saved to: {REPORT_MD}")
+    print(f"Saved report to: {REPORT_MD}")
 
-    # Fail workflow if any SQL step failed
     if had_failure:
         raise SystemExit("Monitoring detected failures. See monitoring_report.md for details.")
 
