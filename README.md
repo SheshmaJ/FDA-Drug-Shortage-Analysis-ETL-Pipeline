@@ -36,6 +36,8 @@ ADS-507-Final-Team-Project/
 ```
 
 ---
+[![Run Pipeline](...)](pipeline_monitoring.yml)
+
 
 ## Prerequisites
 
