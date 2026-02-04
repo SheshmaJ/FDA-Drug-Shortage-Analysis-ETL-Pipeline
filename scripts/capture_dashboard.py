@@ -9,50 +9,41 @@ import requests
 from playwright.sync_api import sync_playwright
 
 
-OUT_DIR = Path("monitoring/reports")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+# scripts/capture_dashboard.py
+from __future__ import annotations
 
-DASHBOARD_URL = "http://127.0.0.1:8501"
-SCREENSHOT_PATH = OUT_DIR / "streamlit_dashboard.png"
+import subprocess
+import time
+from pathlib import Path
 
+from playwright.sync_api import sync_playwright
 
-def wait_until_up(url: str, timeout: int = 90) -> None:
-    start = time.time()
-    while time.time() - start < timeout:
-        try:
-            r = requests.get(url, timeout=2)
-            if r.status_code < 500:
-                return
-        except Exception:
-            pass
-        time.sleep(2)
-    raise RuntimeError("Streamlit did not start in time.")
+REPORT_DIR = Path("monitoring/reports")
+SCREENSHOT_PATH = REPORT_DIR / "streamlit_dashboard.png"
 
 
 def main() -> None:
-    env = dict(os.environ)
-    env["STREAMLIT_SERVER_HEADLESS"] = "true"
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Start Streamlit in background
     proc = subprocess.Popen(
-        ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.headless", "true"],
-        env=env,
+        ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.headless=true", "--server.port=8501"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
     )
 
     try:
-        wait_until_up(DASHBOARD_URL)
+        # Give it time to start
+        time.sleep(8)
 
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1400, "height": 900})
-            page.goto(DASHBOARD_URL, wait_until="networkidle")
-            page.wait_for_timeout(4000)
+            page.goto("http://127.0.0.1:8501", wait_until="networkidle", timeout=120_000)
+            time.sleep(2)
             page.screenshot(path=str(SCREENSHOT_PATH), full_page=True)
             browser.close()
-
-        print(f"Saved dashboard screenshot: {SCREENSHOT_PATH}")
 
     finally:
         proc.terminate()
@@ -60,6 +51,8 @@ def main() -> None:
             proc.wait(timeout=10)
         except Exception:
             proc.kill()
+
+    print(f"Saved dashboard screenshot to {SCREENSHOT_PATH}")
 
 
 if __name__ == "__main__":
