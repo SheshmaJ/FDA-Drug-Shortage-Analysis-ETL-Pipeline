@@ -69,7 +69,8 @@ SELECT
 FROM shortages_with_ndc
 WHERE update_date IS NOT NULL
   AND update_date <> ''
-  AND update_date NOT REGEXP '^[0-9]{8}$';
+  AND update_date NOT REGEXP '^[0-9]{8}$'
+  AND update_date NOT REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$';
 
 -- Status value distribution check provides insight into the composition of shortage records by status.
 SELECT
