@@ -64,17 +64,17 @@ SELECT
     s.reason,
     CASE
       WHEN s.initial_posting_date REGEXP '^[0-9]{8}$'
-        THEN STR_TO_DATE(s.initial_posting_date, '%Y%m%d')
+      THEN STR_TO_DATE(s.initial_posting_date, '%Y%m%d')
       WHEN s.initial_posting_date REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
-        THEN STR_TO_DATE(s.initial_posting_date, '%m/%d/%Y')
+      THEN STR_TO_DATE(s.initial_posting_date, '%m/%d/%Y')
       ELSE NULL
     END AS initial_posting_date_dt,
 
     CASE
       WHEN s.update_date REGEXP '^[0-9]{8}$'
-        THEN STR_TO_DATE(s.update_date, '%Y%m%d')
+      THEN STR_TO_DATE(s.update_date, '%Y%m%d')
       WHEN s.update_date REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
-        THEN STR_TO_DATE(s.update_date, '%m/%d/%Y')
+      THEN STR_TO_DATE(s.update_date, '%m/%d/%Y')
       ELSE NULL
     END AS update_date_dt,
     
