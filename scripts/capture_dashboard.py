@@ -1,12 +1,3 @@
-from __future__ import annotations
-
-import os
-import time
-import subprocess
-from pathlib import Path
-
-import requests
-from playwright.sync_api import sync_playwright
 
 
 # scripts/capture_dashboard.py
