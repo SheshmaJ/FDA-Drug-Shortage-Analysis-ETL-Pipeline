@@ -7,47 +7,72 @@
 # Run full FDA ETL pipeline (download -> process -> load -> transform)
 # Used by GitHub Actions for one-click execution
 
+# run_pipeline.py
 from __future__ import annotations
 
 import os
 import subprocess
 import sys
 from pathlib import Path
+from datetime import datetime
+
+REPORT_DIR = Path("monitoring/reports")
+PIPELINE_LOG = REPORT_DIR / "pipeline.log"
+
+
+def log_line(msg: str) -> None:
+    timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{timestamp} UTC] {msg}"
+    print(line)
+    PIPELINE_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with PIPELINE_LOG.open("a", encoding="utf-8") as f:
+        f.write(line + "\n")
 
 
 def run(cmd: str) -> None:
-    print(f"Running: {cmd}")
-    subprocess.run(cmd, shell=True, check=True)
+    log_line(f"RUN: {cmd}")
+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+
+    # write stdout/stderr into log file
+    if result.stdout:
+        with PIPELINE_LOG.open("a", encoding="utf-8") as f:
+            f.write(result.stdout + "\n")
+    if result.stderr:
+        with PIPELINE_LOG.open("a", encoding="utf-8") as f:
+            f.write(result.stderr + "\n")
+
+    if result.returncode != 0:
+        log_line(f"FAILED (exit {result.returncode}): {cmd}")
+        raise subprocess.CalledProcessError(result.returncode, cmd)
 
 
 def main() -> None:
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    # reset log each run
+    PIPELINE_LOG.write_text("", encoding="utf-8")
+    log_line("Starting FDA ETL pipeline")
+
     try:
-        Path("monitoring/reports").mkdir(parents=True, exist_ok=True)
-
-        # 1) Download
         run("python scripts/download_data.py")
-
-        # 2) Process
         run("python scripts/process_data.py")
-
-        # 3) Load to MySQL
         run("python scripts/load_to_mysql.py")
 
-        # 4) Transformations (SQL)
-        db_host = os.environ["DB_HOST"]
-        db_port = os.environ["DB_PORT"]
-        db_user = os.environ["DB_USER"]
-        db_pass = os.environ["DB_PASSWORD"]
-        db_name = os.environ["DB_NAME"]
+        # SQL transformations
+        host = os.environ["DB_HOST"]
+        port = os.environ["DB_PORT"]
+        user = os.environ["DB_USER"]
+        pwd = os.environ["DB_PASSWORD"]
+        db = os.environ["DB_NAME"]
 
         run(
-            f"mysql -h {db_host} -P {db_port} -u {db_user} -p{db_pass} {db_name} < sql/02_transformations.sql"
+            f'mysql -h "{host}" -P "{port}" -u "{user}" -p"{pwd}" "{db}" < sql/02_transformations.sql'
         )
 
-        print("ETL pipeline completed successfully.")
+        log_line("ETL pipeline completed successfully.")
 
-    except subprocess.CalledProcessError as e:
-        print("ETL pipeline failed.")
+    except subprocess.CalledProcessError:
+        log_line("ETL pipeline failed.")
         sys.exit(1)
 
 
