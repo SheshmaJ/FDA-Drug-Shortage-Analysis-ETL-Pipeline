@@ -22,17 +22,17 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: rootpassword
           MYSQL_DATABASE: fda_shortage_db
           MYSQL_USER: pipeline_user
           MYSQL_PASSWORD: pipeline_password
+          MYSQL_ROOT_PASSWORD: rootpassword
         ports:
           - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -prootpassword"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=60
+          --health-retries=30
 
     env:
       DB_USER: pipeline_user
@@ -40,53 +40,53 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: "3306"
       DB_NAME: fda_shortage_db
-      REPORT_DIR: monitoring/reports
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: Install OS dependencies (mysql client)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client
+
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Install Playwright browser (for dashboard screenshot)
-        run: |
+          pip install playwright
           python -m playwright install --with-deps chromium
 
       - name: Wait for MySQL to be ready
         run: |
           for i in {1..60}; do
-            mysql -h $DB_HOST -P $DB_PORT -u $DB_USER -p$DB_PASSWORD -e "SELECT 1" $DB_NAME && break
+            mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASSWORD" -e "SELECT 1" "$DB_NAME" && break
             echo "Waiting for MySQL..."
             sleep 2
           done
 
       - name: Create schema tables
         run: |
-          mysql -h $DB_HOST -P $DB_PORT -u $DB_USER -p$DB_PASSWORD $DB_NAME < sql/01_create_tables.sql
+          mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" < sql/01_create_tables.sql
 
-      - name: Run full ETL pipeline
+      - name: Run pipeline (writes monitoring/reports/pipeline.log)
         run: |
-          mkdir -p $REPORT_DIR
-          python run_pipeline.py | tee $REPORT_DIR/pipeline.log
+          python run_pipeline.py
 
-      - name: Run monitoring + reporting (schema + analysis + quality)
+      - name: Run monitoring checks (writes monitoring/reports/monitoring_report.txt)
         run: |
-          python monitoring/run_monitoring.py | tee -a $REPORT_DIR/monitoring_console.log
+          python monitoring/run_monitoring.py
 
-      - name: Capture Streamlit dashboard screenshot
+      - name: Capture Streamlit screenshot (writes monitoring/reports/streamlit_dashboard.png)
         run: |
-          python scripts/capture_dashboard.py | tee -a $REPORT_DIR/dashboard_capture.log
+          python scripts/capture_dashboard.py
 
-      - name: Upload all artifacts (reports + screenshots + logs)
-        if: always()
+      - name: Upload pipeline artifacts
         uses: actions/upload-artifact@v4
         with:
           name: pipeline-artifacts
