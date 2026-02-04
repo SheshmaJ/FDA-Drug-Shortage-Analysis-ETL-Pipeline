@@ -12,6 +12,21 @@ USE fda_shortage_db;
 -- Satisfies project requirement for SQL transformation
 -- ============================================
 
+PLEASE MAKE CHAMNGE IN BELOW CODE.ALSO COMMENT SECTION WHERE CHANGE WAS MADE
+-- ============================================
+-- SQL Transformations - CRITICAL FOR RUBRIC
+-- This file contains the required SQL transformation:
+-- Joins drug shortages with NDC data to create enriched dataset
+-- ============================================
+
+USE fda_shortage_db;
+
+-- ============================================
+-- MAIN TRANSFORMATION: Join Shortages with NDC Data
+-- This LEFT JOIN enriches shortage data with product details
+-- Satisfies project requirement for SQL transformation
+-- ============================================
+
 DROP TABLE IF EXISTS shortages_with_ndc;
 
 -- create table with columns from shortages and ndc tables
@@ -22,8 +37,8 @@ CREATE TABLE shortages_with_ndc (
   company_name VARCHAR(255),
   status VARCHAR(50),
   therapeutic_category TEXT,
-  initial_posting_date DATE,
-  update_date DATE,
+  initial_posting_date VARCHAR(20),
+  update_date VARCHAR(20),
   shortage_dosage_form TEXT,
   reason TEXT,
 
@@ -58,22 +73,6 @@ SELECT
     s.update_date,
     s.dosage_form AS shortage_dosage_form,
     s.reason,
-    /* PARSE DATE OR ELSE RETURN NULL IF FORMAT IS UNKNOWN */
-     CASE
-        WHEN s.initial_posting_date REGEXP '^[0-9]{8}$'
-            THEN STR_TO_DATE(s.initial_posting_date, '%Y%m%d')
-        WHEN s.initial_posting_date REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
-            THEN STR_TO_DATE(s.initial_posting_date, '%m/%d/%Y')
-        ELSE NULL
-    END AS initial_posting_dt,
-
-    CASE
-        WHEN s.update_date REGEXP '^[0-9]{8}$'
-            THEN STR_TO_DATE(s.update_date, '%Y%m%d')
-        WHEN s.update_date REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
-            THEN STR_TO_DATE(s.update_date, '%m/%d/%Y')
-        ELSE NULL
-    END AS update_dt,
     
     -- Packaging information
     p.product_ndc,
