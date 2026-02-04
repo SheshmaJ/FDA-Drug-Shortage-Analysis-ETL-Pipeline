@@ -181,7 +181,7 @@ SELECT
     package_description,
     product_type,
     initial_posting_date AS posted_date,
-    DATEDIFF(CURDATE(), STR_TO_DATE(initial_posting_date_dt) AS days_active
+    DATEDIFF(CURDATE(),initial_posting_date_dt) AS days_active
 FROM shortages_with_ndc
 WHERE status = 'Current'
     AND product_ndc IS NOT NULL
