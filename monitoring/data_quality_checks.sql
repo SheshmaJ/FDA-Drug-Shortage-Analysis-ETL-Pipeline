@@ -60,7 +60,8 @@ SELECT
 FROM shortages_with_ndc
 WHERE initial_posting_date IS NOT NULL
   AND initial_posting_date <> ''
-  AND initial_posting_date NOT REGEXP '^[0-9]{8}$';
+  AND initial_posting_date NOT REGEXP '^[0-9]{8}$'
+  AND initial_posting_date NOT REGEXP '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$';
 
 SELECT
     'invalid_update_date' AS metric,
