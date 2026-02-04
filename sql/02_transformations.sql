@@ -60,8 +60,7 @@ SELECT
     s.therapeutic_category,
     s.initial_posting_date,
     s.update_date,
-    s.dosage_form AS shortage_dosage_form,
-    s.reason,
+    
     CASE
       WHEN s.initial_posting_date REGEXP '^[0-9]{8}$'
       THEN STR_TO_DATE(s.initial_posting_date, '%Y%m%d')
@@ -77,6 +76,9 @@ SELECT
       THEN STR_TO_DATE(s.update_date, '%m/%d/%Y')
       ELSE NULL
     END AS update_date_dt,
+
+    s.dosage_form AS shortage_dosage_form,
+    s.reason,
     
     -- Packaging information
     p.product_ndc,
