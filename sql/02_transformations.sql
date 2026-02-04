@@ -4,20 +4,7 @@
 -- Joins drug shortages with NDC data to create enriched dataset
 -- ============================================
 
-USE fda_shortage_db;
 
--- ============================================
--- MAIN TRANSFORMATION: Join Shortages with NDC Data
--- This LEFT JOIN enriches shortage data with product details
--- Satisfies project requirement for SQL transformation
--- ============================================
-
-PLEASE MAKE CHAMNGE IN BELOW CODE.ALSO COMMENT SECTION WHERE CHANGE WAS MADE
--- ============================================
--- SQL Transformations - CRITICAL FOR RUBRIC
--- This file contains the required SQL transformation:
--- Joins drug shortages with NDC data to create enriched dataset
--- ============================================
 
 USE fda_shortage_db;
 
