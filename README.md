@@ -74,32 +74,6 @@ git clone https://github.com/ngwalker93/ADS-507-Final-Team-Project.git
 cd ADS-507-Final-Team-Project
 ```
 
-````md
-# Local Pipeline Execution Guide (Windows / PowerShell)
-
-This guide shows how to run the FDA pipeline **locally** from your terminal using **PowerShell**.
-
----
-
-## 1) Create and activate a virtual environment
-
-### Create venv
-```powershell
-python -m venv .venv
-````
-
-
-### Activate venv (PowerShell)
-
-> If activation is blocked, run the ExecutionPolicy command first.
-
-```powershell
-````md
-# Local Pipeline Execution Guide (Windows / PowerShell)
-
-This guide shows how to run the FDA pipeline **locally** from your terminal using **PowerShell**.
-
----
 
 ## 1) Create and activate a virtual environment
 
@@ -125,28 +99,16 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
-
-### Quick check (optional)
-
+### 3)Create the MySQL Database
 ```powershell
-python -c "import pandas, sqlalchemy; print('deps ok')"
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS fda_shortage_db;"
 ```
-
----
-
-## 3) Create the MySQL database
+## 3) Create database tables
 
 ```powershell
 Get-Content .\sql\01_create_tables.sql | mysql -u root -p fda_shortage_db;"
 ```
-
 ---
-
-## 4) Create schema tables
-
-```powershell
-mysql -u root -p fda_shortage_db < sql/01_create_tables.sql
-```
 
 **Expected result:** Tables created (example)
 
@@ -158,12 +120,13 @@ mysql -u root -p fda_shortage_db < sql/01_create_tables.sql
 
 ---
 
-## 5) Run the pipeline (in order)
+## 4) Run the pipeline (in order)
 
 ### Phase 1: Download raw FDA data
 
 ```powershell
-python scripts/download_data.py
+python .\scripts\download_data.py
+
 ```
 
 **Expected files (examples):**
@@ -174,7 +137,8 @@ python scripts/download_data.py
 ### Phase 2: Process and clean data (creates CSVs)
 
 ```powershell
-python scripts/process_data.py
+python .\scripts\process_data.py
+
 ```
 
 **Expected output CSVs:**
@@ -190,15 +154,16 @@ python scripts/process_data.py
 python scripts/load_to_mysql.py
 ```
 
-**Expected result:** rows inserted into raw tables + row-count checks printed.
+**Expected result:** rows inserted into raw tables and row-count checks printed.
 
 ### Phase 4: Run SQL transformations (creates enriched table/views)
 
 ```powershell
-mysql -u root -p fda_shortage_db < sql/02_transformations.sql
+Get-Content .\sql\02_transformations.sql | mysql -u root -p fda_shortage_db
+
 ```
 
-**Expected result:** `shortages_with_ndc` table + views like:
+**Expected result:** `shortages_with_ndc` table and views like:
 
 * `current_package_shortages`
 * `multi_package_shortages`
@@ -210,7 +175,8 @@ mysql -u root -p fda_shortage_db < sql/02_transformations.sql
 ## 6) Run monitoring checks (optional but recommended)
 
 ```powershell
-python monitoring/run_monitoring.py
+python .\monitoring\run_monitoring.py
+
 ```
 
 **Expected result:** a report file created (example):
@@ -235,19 +201,10 @@ $env:DB_NAME="fda_shortage_db"
 
 ```powershell
 python -m streamlit run dashboard/app.py
+
 ```
 
-> If you get: `streamlit is not recognized`, it usually means:
->
-> * Streamlit is not installed in your venv, or
-> * Your venv is not activated.
->
-> Fix:
 
-```powershell
-python -m pip install streamlit
-python -m streamlit --version
-```
 
 ---
 
