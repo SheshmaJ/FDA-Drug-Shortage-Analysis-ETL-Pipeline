@@ -137,7 +137,7 @@ python -c "import pandas, sqlalchemy; print('deps ok')"
 ## 3) Create the MySQL database
 
 ```powershell
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS fda_shortage_db;"
+Get-Content .\sql\01_create_tables.sql | mysql -u root -p fda_shortage_db;"
 ```
 
 ---
