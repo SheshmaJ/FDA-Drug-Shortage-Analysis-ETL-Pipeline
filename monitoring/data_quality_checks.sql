@@ -20,7 +20,7 @@ SELECT
     ) AS join_success_pct
 FROM shortages_with_ndc;
 
---Required identifier checks identify missing identifiers that reduce analytical usefulness.
+--checks missing identifiers that reduce analytical usefulness.
 
 SELECT
     'missing_package_ndc' AS metric,
