@@ -177,7 +177,7 @@ python .\monitoring\run_monitoring.py
 
 ```
 
-**Expected result:** a report file created (example):
+**Expected result:** a report file created in folder:
 
 * `monitoring/reports/monitoring_report.txt`
 
