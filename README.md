@@ -201,9 +201,17 @@ $env:DB_NAME="fda_shortage_db"
 python -m streamlit run dashboard/app.py
 
 ```
+---
+### **Automated Pipeline Execution and Monitoring via GitHub Actions**
+- This project uses GitHub Actions to run the full ETL pipeline and generate monitoring reports automatically.
+## Step 1: Trigger the Pipeline
+- Go to the GitHub repository
+- Click the Actions tab
+- Select **Pipeline Monitoring**
+- Click **Run workflow**
+- Keep all default options and click **Run workflow**
 
-
-
+  This triggers ingestion, transformation, and monitoring in one click.
 
 
 ## Data Sources
