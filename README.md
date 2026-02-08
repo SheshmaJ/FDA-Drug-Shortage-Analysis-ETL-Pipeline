@@ -179,7 +179,7 @@ python .\monitoring\run_monitoring.py
 
 **Expected result:** a report file created in folder:
 
-* `monitoring/reports/monitoring_report.txt`
+-- `monitoring/reports/monitoring_report.txt`
 
 ---
 
@@ -202,17 +202,34 @@ python -m streamlit run dashboard/app.py
 
 ```
 ---
-### **Automated Pipeline Execution and Monitoring via GitHub Actions**
+# **Automated Pipeline Execution and Monitoring via GitHub Actions**
 - This project uses GitHub Actions to run the full ETL pipeline and generate monitoring reports automatically.
-## Step 1: Trigger the Pipeline
+### Step 1: Trigger the Pipeline
 - Go to the GitHub repository
-- Click the Actions tab
+- Click the Actions tab [![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
 - Select **Pipeline Monitoring**
 - Click **Run workflow**
 - Keep all default options and click **Run workflow**
 
-  This triggers ingestion, transformation, and monitoring in one click.
+  This triggers raw data ingestion,data processing,loading ,SQL transformation and monitoring  in one click.
 
+  ### Step 2: View Monitoring Results in GitHub Actions and Download Monitoring Artifacts
+
+  After the automated pipeline completes, monitoring outputs are provided as GitHub Actions artifacts.
+  
+- Open the latest **Pipeline Monitoring** workflow 
+- Navigate to the **Summary**
+- Scroll down to the Artifacts section in the workflow summary
+- Download the monitoring-reports artifact
+- Extract the ZIP file locally
+
+  Included files:
+  monitoring_report.md -monitoring summary
+  monitoring_report.txt – plain text report
+  pipeline.log – execution logs
+  streamlit_dashboard.png – dashboard screenshot
+  
+  
 
 ## Data Sources
 
