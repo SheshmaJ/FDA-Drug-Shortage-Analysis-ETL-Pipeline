@@ -179,7 +179,7 @@ python .\monitoring\run_monitoring.py
 
 **Expected result:** Running this script generates monitoring reports and saves them to the `monitoring/reports/` folder.
 
-`monitoring/reports/monitoring_report.md`  
+C  
  `monitoring/reports/monitoring_report.txt`
 
 ---
