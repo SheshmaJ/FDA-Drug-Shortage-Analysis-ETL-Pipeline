@@ -1,4 +1,4 @@
-# ADS-507 Final Team Project
+![Repository Structure](docs/repo_structure.png)# ADS-507 Final Team Project
 ## FDA Drug Shortage Analysis Pipeline
 
 ### Team Members
@@ -177,9 +177,10 @@ python .\monitoring\run_monitoring.py
 
 ```
 
-**Expected result:** a report file created in folder:
+**Expected result:** Running this script generates monitoring reports and saves them to the `monitoring/reports/` folder.
 
--- `monitoring/reports/monitoring_report.txt`
+`monitoring/reports/monitoring_report.md`  
+ `monitoring/reports/monitoring_report.txt`
 
 ---
 
@@ -189,7 +190,7 @@ python .\monitoring\run_monitoring.py
 
 ```powershell
 $env:DB_USER="root"
-$env:DB_PASSWORD="YOUR_MYSQL_PASSWORD"
+$env:DB_PASSWORD="**YOUR_MYSQL_PASSWORD**"
 $env:DB_HOST="127.0.0.1"
 $env:DB_PORT="3306"
 $env:DB_NAME="fda_shortage_db"
@@ -205,8 +206,8 @@ python -m streamlit run dashboard/app.py
 
 # **Automated Pipeline Execution and Monitoring via GitHub Actions**
 
-- This project uses GitHub Actions to run the full ETL pipeline and generate monitoring reports automatically.
-- 
+ This project uses GitHub Actions to run the full ETL pipeline and generate monitoring reports automatically.
+
 ### Step 1: Trigger the Pipeline
 - Go to the GitHub repository
 - Click the Actions tab [![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
@@ -214,15 +215,15 @@ python -m streamlit run dashboard/app.py
 - Click **Run workflow**
 - Keep all default options and click **Run workflow**
 
-  This triggers raw data ingestion,data processing,loading ,SQL transformation and monitoring  in one click.
+  This triggers raw data ingestion, data processing, loading into MySQL, SQL transformation and monitoring checks in one click.
 
-  ### Step 2: View Monitoring Results in GitHub Actions and Download Monitoring Artifacts
+  ### Step 2: View Monitoring Results and Download Monitoring Artifacts
 
   After the automated pipeline completes, monitoring outputs are provided as GitHub Actions artifacts.
   
 - Open the latest **Pipeline Monitoring** workflow 
 - Navigate to the **Summary**
-- Scroll down to the Artifacts section in the workflow summary
+- Scroll down to the **Artifacts section** in the workflow summary
 - Download the **pipeline-artifact** report
 - Extract the ZIP file locally
 
