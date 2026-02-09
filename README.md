@@ -228,10 +228,10 @@ python -m streamlit run dashboard/app.py
 - Extract the ZIP file locally
 
   Included files:
- - monitoring_report.md -monitoring summary
- - monitoring_report.txt – plain text report
- - pipeline.log – execution logs
- - streamlit_dashboard.png – dashboard screenshot
+  monitoring_report.md -monitoring summary
+  monitoring_report.txt – plain text report
+  pipeline.log – execution logs
+  streamlit_dashboard.png – dashboard screenshot
   
   
 
