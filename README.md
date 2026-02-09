@@ -220,7 +220,7 @@ python -m streamlit run dashboard/app.py
 - Open the latest **Pipeline Monitoring** workflow 
 - Navigate to the **Summary**
 - Scroll down to the Artifacts section in the workflow summary
-- Download the monitoring-reports artifact
+- Download the **pipeline-artifact** report
 - Extract the ZIP file locally
 
   Included files:
