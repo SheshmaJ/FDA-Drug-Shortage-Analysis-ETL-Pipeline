@@ -28,6 +28,43 @@ SQL_FILES = [
     "sql/03_analysis_queries.sql",
 ]
 
+STATEMENT_TITLES = {
+    "schema_snapshot.sql": {
+        1: "List of Base Tables",
+        2: "Table and Column Definitions",
+        3: "List of Database Views",
+        4: "Create View: Current Package Shortages",
+        5: "Create View: Multi-Package Shortages",
+        6: "Create View: Manufacturer Risk Analysis",
+        7: "Create View: Current Manufacturer Risk",
+        8: "Create Table: raw_ndc",
+        9: "Create Table: raw_ndc_packaging",
+        10: "Create Table: raw_drug_shortages",
+        11: "Create Table: shortages_with_ndc",
+    },
+    "pipeline_health.sql": {
+        1: "Pipeline Table Existence Check",
+        2: "Row Count Validation",
+        3: "Joined Table Health Check",
+        4: "Latest Update Date Check",
+        5: "Analytical View Availability Check",
+    },
+    "data_quality_checks.sql": {
+        1: "Join Coverage Check (Shortages to NDC)",
+        2: "Missing package_ndc Check",
+        3: "Missing company_name Check",
+        4: "Missing status Check",
+        5: "Duplicate shortage_id Check",
+        6: "Invalid Initial Posting Date Check",
+        7: "Invalid Update Date Check",
+        8: "Status Distribution Summary",
+        9: "Sample of Unmatched Shortage Records",
+    },
+    "03_analysis_queries.sql": {
+        1: "Analysis Queries Executed Successfully",
+    },
+}
+
 
 def get_db_engine():
     user = os.getenv("DB_USER", "pipeline_user")
@@ -106,7 +143,8 @@ def run_sql_file(conn, file_path: str) -> tuple[list[str], bool]:
         if stmt.strip().upper().startswith("USE "):
             continue
 
-        lines.append(f"\n### Statement {i}")
+        title = STATEMENT_TITLES.get(p.name, {}).get(i, f"Statement {i}")
+        lines.append(f"\n### {title}")
         lines.append("```sql")
         lines.append(safe_sql_preview(stmt))
         lines.append("```")
@@ -234,7 +272,7 @@ def main() -> None:
 
     if had_failure:
         raise SystemExit("Monitoring detected failures. See monitoring_report.md for details.")
-
+    print(f"Monitoring completed successfully. Report saved to {REPORT_MD}")
 
 if __name__ == "__main__":
     main()
