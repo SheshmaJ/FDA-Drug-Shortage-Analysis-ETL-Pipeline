@@ -202,8 +202,11 @@ python -m streamlit run dashboard/app.py
 
 ```
 ---
+
 # **Automated Pipeline Execution and Monitoring via GitHub Actions**
+
 - This project uses GitHub Actions to run the full ETL pipeline and generate monitoring reports automatically.
+- 
 ### Step 1: Trigger the Pipeline
 - Go to the GitHub repository
 - Click the Actions tab [![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
@@ -224,10 +227,10 @@ python -m streamlit run dashboard/app.py
 - Extract the ZIP file locally
 
   Included files:
-  monitoring_report.md -monitoring summary
-  monitoring_report.txt – plain text report
-  pipeline.log – execution logs
-  streamlit_dashboard.png – dashboard screenshot
+ - monitoring_report.md -monitoring summary
+ - monitoring_report.txt – plain text report
+ - pipeline.log – execution logs
+ - streamlit_dashboard.png – dashboard screenshot
   
   
 
