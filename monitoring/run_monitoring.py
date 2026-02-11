@@ -43,7 +43,7 @@ STATEMENT_TITLES = {
         11: "Create Table: shortages_with_ndc",
     },
     "pipeline_health.sql": {
-        1:"Pipeline Table Existence Check
+        1:"Pipeline Table Existence Check",
         2: "Pipeline Table Existence Check",
         3: "Row Count Validation",
         4: "Joined Table Health Check",
