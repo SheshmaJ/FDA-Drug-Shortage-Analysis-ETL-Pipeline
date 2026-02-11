@@ -43,11 +43,12 @@ STATEMENT_TITLES = {
         11: "Create Table: shortages_with_ndc",
     },
     "pipeline_health.sql": {
-        1: "Pipeline Table Existence Check",
-        2: "Row Count Validation",
-        3: "Joined Table Health Check",
-        4: "Latest Update Date Check",
-        5: "Analytical View Availability Check",
+        1:"Pipeline Table Existence Check
+        2: "Pipeline Table Existence Check",
+        3: "Row Count Validation",
+        4: "Joined Table Health Check",
+        5: "Latest Update Date Check",
+        6: "Analytical View Availability Check",
     },
     "data_quality_checks.sql": {
         1: "Join Coverage Check (Shortages to NDC)",
