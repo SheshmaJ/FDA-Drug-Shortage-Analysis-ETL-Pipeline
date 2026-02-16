@@ -5,3 +5,4 @@ sqlalchemy>=2.0.0
 streamlit>=1.28.0
 playwright
 tabulate
+ruff>=0.4.0
