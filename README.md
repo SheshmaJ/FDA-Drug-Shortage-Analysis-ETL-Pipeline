@@ -1,50 +1,149 @@
-![Repository Structure](docs/repo_structure.png)# ADS-507 Final Team Project
-## FDA Drug Shortage Analysis Pipeline
 
-### Team Members
-- Mark Villanueva
-- Nancy Walker
-- Sheshma Jaganathan
-
----
-## Run the pipeline (one click)
-
-[![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/SheshmaJ/test123/actions/workflows/pipeline_monitoring.yml)
-
-[![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
+# **FDA Drug Shortage Analysis Pipeline**
 
 
 
 
-## Project Overview
 
-This project builds a MySQL-based data pipeline that combines two FDA datasets (National Drug Code database and Drug Shortages) to enable enriched analysis. By joining these datasets, we can answer questions that aren't possible with either dataset alone, such as:
-- Which manufacturers have the highest shortage risk?
-- Do branded drugs have longer shortage durations than generics?
-- Which package types are most vulnerable to shortages?
+
+
+FDA Drug Shortage Analysis Pipeline to integrate fragmented regulatory datasets and enable manufacturer risk monitoring.
 
 ---
 
-## Repository Structure
-```
-ADS-507-Final-Team-Project/
-├── data/                      # Local data storage (not committed to GitHub)
-│   └── DATA_SOURCE.md         # Data source documentation
-├── docs/                      # Documentation and diagrams
-├── scripts/                   # Python automation scripts
-│   ├── download_data.py       # Downloads FDA datasets
-│   ├── process_data.py        # Cleans and processes data
-│   └── load_to_mysql.py       # Loads data into MySQL
-├── sql/                       # SQL scripts
-│   ├── 01_create_tables.sql   # Creates database structure
-│   ├── 02_transformations.sql # Joins datasets (required SQL transformation)
-│   └── 03_analysis_queries.sql# Analytical queries
-├── .gitignore                 # Prevents committing large files
-└── requirements.txt           # Python dependencies
-```
+# 1. Project Overview
+
+This project builds an end-to-end ETL/ELT pipeline that integrates FDA National Drug Code (NDC) data with FDA Drug Shortage data. The goal is to transform fragmented regulatory datasets into a structured MySQL database and provide analytical views and a dashboard for monitoring active shortages and manufacturer risk.
 
 ---
-[![Run Pipeline](...)](pipeline_monitoring.yml)
+
+# 2. Business Problem
+
+The FDA publishes drug product data and shortage data separately, making it difficult to assess shortage impact at the manufacturer, package, or product level. Without integration, healthcare supply chain teams and analysts lack visibility into which drug categories and manufacturers are most vulnerable to shortages.
+
+---
+
+# 3. Project Objectives
+
+* Integrate FDA NDC and Drug Shortage datasets
+* Build a reproducible ETL/ELT pipeline using Python and MySQL
+* Create SQL-based analytical views for manufacturer risk analysis
+* Develop a dashboard for interactive shortage monitoring
+
+---
+
+# 4. Dataset Description
+
+| Feature             | Description                        |
+| ------------------- | ---------------------------------- |
+| product_ndc         | Unique drug product identifier     |
+| package_ndc         | Unique packaging identifier        |
+| labeler_name        | Manufacturer name                  |
+| dosage_form         | Tablet, injection, etc.            |
+| route               | Route of administration            |
+| status              | Shortage status (Current/Resolved) |
+| shortage_start_date | Shortage start date                |
+
+Dataset details:
+
+* Source: openFDA API
+* Records: ~128,999 products, 254,093 packages, 1,740 shortages
+* Type: Semi-structured JSON transformed into structured relational tables
+* Update Frequency: Daily
+
+- **FDA NDC Database:** https://open.fda.gov/apis/drug/ndc/
+- **FDA Drug Shortages:** https://open.fda.gov/apis/drug/drugshortages/
+
+---
+
+# 5. Methodology
+
+### 1. Data Extraction
+
+Downloaded JSON datasets from openFDA API.
+
+### 2. Data Cleaning
+
+* Standardized date formats
+* Normalized fields
+* Handled missing NDC references
+
+### 3. Data Transformation
+
+* Parsed JSON into CSV files
+* Loaded data into normalized MySQL tables
+* Performed SQL joins and aggregations
+
+### 4. Analytical Layer
+
+Created views such as:
+
+* manufacturer_risk_analysis
+* current_package_shortages
+* current_manufacturer_risk
+
+### 5. Monitoring
+
+* Validated row counts
+* Measured join coverage (~90%)
+* Generated monitoring reports
+
+### 6. Visualization
+
+Built a Streamlit dashboard for real-time filtering and reporting.
+
+---
+
+# 6. Tools and Technologies
+
+* Python (pandas, requests)
+* MySQL
+* SQL (joins, aggregations, views)
+* Streamlit
+* GitHub & GitHub Actions (CI/CD)
+* Ruff (linting)
+* Playwright
+
+---
+
+# 7. Results
+
+* Successfully linked ~90% of shortage records to product metadata
+* Identified manufacturers with highest shortage exposure
+* Detected high-risk package types (e.g., injectables, vials)
+* Centralized fragmented FDA datasets into a unified analytical database
+
+---
+
+# 8. Business Impact
+
+The system enables:
+
+* Improved visibility into manufacturer shortage risk
+* Faster identification of vulnerable drug categories
+* Reduced manual data merging effort
+* Enhanced operational monitoring for healthcare supply chain teams
+
+
+
+---
+
+# 9. Future Improvements
+
+* Implement incremental loading
+* Add automated alerting (Slack/email)
+* Introduce unit testing
+* Schedule daily automated runs
+* Migrate to cloud-managed database for scalability
+
+---
+# Repository Structure
+![Repository Structure](docs/repo_structure.png)
+
+
+
+
+
 
 
 ## Prerequisites
@@ -179,7 +278,7 @@ python .\monitoring\run_monitoring.py
 
 **Expected result:** Running this script generates monitoring reports and saves them to the `monitoring/reports/` folder.
 
-C  
+  
  `monitoring/reports/monitoring_report.txt`
 
 ---
@@ -235,10 +334,8 @@ python -m streamlit run dashboard/app.py
   
   
 
-## Data Sources
 
-- **FDA NDC Database:** https://open.fda.gov/apis/drug/ndc/
-- **FDA Drug Shortages:** https://open.fda.gov/apis/drug/drugshortages/
+
 
 See `data/DATA_SOURCE.md` for detailed documentation.
 
