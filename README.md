@@ -57,6 +57,10 @@ Dataset details:
 ---
 
 # 5. Methodology
+<img width="907" height="506" alt="image" src="https://github.com/user-attachments/assets/ee1b792c-fef3-4e54-82ff-2bcb7f5952b3" />
+
+<img width="938" height="528" alt="image" src="https://github.com/user-attachments/assets/ab030555-aad1-4261-8e12-b9a03175f7a0" />
+
 
 ### 1. Data Extraction
 
