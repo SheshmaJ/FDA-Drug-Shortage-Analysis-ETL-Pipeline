@@ -2,7 +2,7 @@
 # **FDA Drug Shortage Analysis Pipeline**
 
 
-
+![FDA Demo](images/FDA.gif)
 
 
 
@@ -313,7 +313,7 @@ python -m streamlit run dashboard/app.py
 
 ### Step 1: Trigger the Pipeline
 - Go to the GitHub repository
-- Click the Actions tab [![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/ngwalker93/ADS-507-Final-Team-Project/actions/workflows/pipeline_monitoring.yml)
+- Click the Actions tab [![Run Pipeline](https://img.shields.io/badge/GitHub%20Actions-Run%20Pipeline-blue)](https://github.com/SheshmaJ/FDA-Drug-Shortage-Analysis-ETL-Pipeline/actions/workflows/pipeline_monitoring.yml)
 - Select **Pipeline Monitoring**
 - Click **Run workflow**
 - Keep all default options and click **Run workflow**
