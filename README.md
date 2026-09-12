@@ -2,7 +2,7 @@
 # **FDA Drug Shortage Analysis Pipeline**
 
 
-![FDA Demo](images/FDA.gif)
+![FDA Drug Shortage Dashboard](dashboard/FDA.gif)
 
 
 
