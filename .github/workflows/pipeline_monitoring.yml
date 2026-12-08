@@ -4,6 +4,9 @@ name: Pipeline Monitoring
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+      timezone: "America/Los_Angeles"
 
 jobs:
   pipeline-monitor:
