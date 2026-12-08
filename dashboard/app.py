@@ -15,6 +15,8 @@ import os
 import pandas as pd
 import streamlit as st
 from sqlalchemy import create_engine, text
+from urllib.error import URLError
+from urllib.request import urlopen
 
 st.set_page_config(page_title="FDA Shortage Dashboard", layout="wide")
 st.title("FDA Drug Shortage Monitoring Dashboard")
@@ -104,3 +106,31 @@ st.dataframe(df_pkg, use_container_width=True)
 st.bar_chart(df_pkg.set_index("package_type")[["shortage_count"]])
 
 engine.dispose()
+
+REPORT_URL = (
+    "https://sheshmaj.github.io/"
+    "FDA-Drug-Shortage-Analysis-ETL-Pipeline/monitoring_report.md"
+)
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def load_technical_report() -> bytes:
+    with urlopen(REPORT_URL, timeout=10) as response:
+        return response.read()
+
+
+with st.sidebar:
+    st.divider()
+    st.subheader("Technical Report")
+
+    try:
+        report = load_technical_report()
+    except (URLError, TimeoutError):
+        st.caption("The technical report is temporarily unavailable.")
+    else:
+        st.download_button(
+            "Download Technical Report",
+            data=report,
+            file_name="FDA_Pipeline_Technical_Report.md",
+            mime="text/markdown",
+        )
