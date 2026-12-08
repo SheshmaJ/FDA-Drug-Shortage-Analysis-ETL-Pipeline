@@ -50,10 +50,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install OS dependencies (mysql client)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mysql-client
+      - name: Check MySQL client
+        run: mysql --version
 
       - name: Install Python dependencies
         run: |
