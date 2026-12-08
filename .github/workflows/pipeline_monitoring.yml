@@ -94,13 +94,25 @@ jobs:
 
       - name: Prepare public report
         run: |
+          python -m pip install Markdown
           mkdir -p public
           cp monitoring/reports/monitoring_report.md public/
+          python - <<'PY'
+          from pathlib import Path
+          import markdown
 
-      - name: Upload report to GitHub Pages
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: public
+          report = Path("public/monitoring_report.md").read_text(encoding="utf-8")
+          body = markdown.markdown(report, extensions=["tables", "fenced_code"])
+          Path("public/index.html").write_text(
+              '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+              '<meta name="viewport" content="width=device-width, initial-scale=1">'
+              '<title>FDA Pipeline Monitoring Report</title></head>'
+              '<body style="max-width: 70rem; margin: 2rem auto; padding: 0 1rem;'
+              ' font-family: system-ui"><main>'
+              + body + '</main></body></html>',
+              encoding="utf-8",
+          )
+          PY
 
   deploy-report:
     needs: pipeline-monitor
