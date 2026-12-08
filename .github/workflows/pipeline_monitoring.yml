@@ -80,11 +80,13 @@ jobs:
         run: |
           python monitoring/run_monitoring.py 
 
-      - name: Capture Streamlit screenshot (writes monitoring/reports/streamlit_dashboard.png)
-        run: |
-          python scripts/capture_dashboard.py
+      - name: Upload pipeline artifacts- name: Export dashboard data
+        run: python dashboard/app.py --export public
 
-      - name: Upload pipeline artifacts
+      - name: Capture Streamlit screenshot
+        env:
+          DASHBOARD_DATA_DIR: public
+        run: python scripts/capture_dashboard.py
         if: always()
         uses: actions/upload-artifact@v4
         with:
