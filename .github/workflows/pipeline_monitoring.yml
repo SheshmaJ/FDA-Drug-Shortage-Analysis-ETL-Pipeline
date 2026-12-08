@@ -78,8 +78,7 @@ jobs:
 
       - name: Run monitoring checks 
         run: |
-          python monitoring/run_monitoring.py
-        continue-on-error: true  
+          python monitoring/run_monitoring.py 
 
       - name: Capture Streamlit screenshot (writes monitoring/reports/streamlit_dashboard.png)
         run: |
