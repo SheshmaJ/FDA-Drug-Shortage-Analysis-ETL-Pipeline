@@ -163,8 +163,8 @@ def run_sql_file(conn, file_path: str) -> tuple[list[str], bool, str]:
             result = conn.execute(text(stmt))
             if result.returns_rows:
                 df = pd.DataFrame(result.fetchall(), columns=result.keys())
-                if title == FRESHNESS_CHECK and df.shape == (1, 1):
-                    value = df.iat[0, 0]
+                if title == FRESHNESS_CHECK and not df.empty and "most_recent_update" in df.columns:
+                    value = df["most_recent_update"].iloc[0]
                     if pd.notna(value):
                         latest_update = str(value)
                 lines.append("")
