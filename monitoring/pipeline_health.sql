@@ -51,7 +51,7 @@ FROM shortages_with_ndc;
 
 SELECT
     'latest_update_date' AS metric,
-    MAX(update_date) AS most_recent_update
+    MAX(update_date_dt) AS most_recent_update
 FROM shortages_with_ndc;
 
 
