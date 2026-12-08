@@ -91,3 +91,27 @@ jobs:
         with:
           name: pipeline-artifacts
           path: monitoring/reports/**
+
+      - name: Prepare public report
+        run: |
+          mkdir -p public
+          cp monitoring/reports/monitoring_report.md public/
+
+      - name: Upload report to GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy-report:
+    needs: pipeline-monitor
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish report
+        id: deployment
+        uses: actions/deploy-pages@v4 
